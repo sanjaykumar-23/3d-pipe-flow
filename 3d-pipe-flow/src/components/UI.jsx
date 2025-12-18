@@ -1,98 +1,110 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Text } from '@react-three/drei';
 import { useGameStore } from '../store';
+
+const Button3D = ({ position, onClick, label, color = '#00aaff', width = 3, height = 1 }) => {
+    const [hovered, setHovered] = useState(false);
+
+    return (
+        <group position={position}>
+            <mesh
+                onClick={(e) => {
+                    e.stopPropagation();
+                    onClick();
+                }}
+                onPointerOver={() => {
+                    setHovered(true);
+                    document.body.style.cursor = 'pointer';
+                }}
+                onPointerOut={() => {
+                    setHovered(false);
+                    document.body.style.cursor = 'auto';
+                }}
+            >
+                <boxGeometry args={[width, height, 0.2]} />
+                <meshStandardMaterial color={hovered ? '#ffffff' : color} />
+            </mesh>
+            <Text position={[0, 0, 0.11]} fontSize={0.3} color="#000" anchorX="center" anchorY="middle">
+                {label}
+            </Text>
+        </group>
+    );
+};
 
 export const UI = () => {
     const { checkFlow, resetGame, nextLevel, isWon, level } = useGameStore();
 
+    // Position UI elements relative to the board (assumed centered at 0,0)
+    // Board is roughly 5x5 units for a typical level.
+
     return (
-        <div style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            pointerEvents: 'none',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            padding: '2rem'
-        }}>
-            <div style={{ textAlign: 'center' }}>
-                <h1 style={{
-                    color: '#00aaff',
-                    textShadow: '0 0 10px rgba(0,170,255,0.5)',
-                    fontSize: '3rem',
-                    margin: 0
-                }}>
+        <group>
+            {/* Header Area - Top */}
+            <group position={[0, 4.5, 0]}>
+                <Text
+                    position={[0, 0.5, 0]}
+                    fontSize={1}
+                    color="#00aaff"
+                    anchorX="center"
+                    anchorY="middle"
+                >
                     H2O FLOW 3D
-                </h1>
-                <p style={{ color: '#fff' }}>Level {level}</p>
-                <p style={{ color: '#ccc', fontSize: '0.9rem' }}>Click pipes to rotate. Connect IN to OUT.</p>
-            </div>
+                </Text>
+                <Text
+                    position={[0, -0.5, 0]}
+                    fontSize={0.4}
+                    color="#ffffff"
+                    anchorX="center"
+                    anchorY="middle"
+                >
+                    Level {level}
+                </Text>
+                <Text
+                    position={[0, -1.0, 0]}
+                    fontSize={0.25}
+                    color="#cccccc"
+                    anchorX="center"
+                    anchorY="middle"
+                >
+                    Click pipes to rotate. Connect IN to OUT.
+                </Text>
+            </group>
 
-            <div style={{ pointerEvents: 'auto', display: 'flex', gap: '1rem', justifyContent: 'center', paddingBottom: '2rem' }}>
-                <button
+            {/* Controls Area - Bottom */}
+            <group position={[0, -4.5, 0]}>
+                <Button3D
+                    position={[-2, 0, 0]}
+                    label="CHECK FLOW"
                     onClick={checkFlow}
-                    style={{
-                        padding: '1rem 2rem',
-                        fontSize: '1.5rem',
-                        background: 'linear-gradient(45deg, #00aaff, #0066cc)',
-                        border: 'none',
-                        borderRadius: '8px',
-                        color: 'white',
-                        cursor: 'pointer',
-                        boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
-                    }}
-                >
-                    CHECK FLOW
-                </button>
-
-                <button
+                    color="#00aaff"
+                />
+                <Button3D
+                    position={[2, 0, 0]}
+                    label="NEW GAME"
                     onClick={resetGame}
-                    style={{
-                        padding: '1rem 2rem',
-                        fontSize: '1.5rem',
-                        background: '#444',
-                        border: 'none',
-                        borderRadius: '8px',
-                        color: 'white',
-                        cursor: 'pointer',
-                        boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
-                    }}
-                >
-                    NEW GAME
-                </button>
-            </div>
+                    color="#444444"
+                />
+            </group>
 
+            {/* Win Overlay - In Front */}
             {isWon && (
-                <div style={{
-                    position: 'absolute',
-                    top: 0, left: 0, right: 0, bottom: 0,
-                    background: 'rgba(0,0,0,0.8)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    pointerEvents: 'auto'
-                }}>
-                    <div style={{ textAlign: 'center' }}>
-                        <h2 style={{ fontSize: '4rem', color: '#00ff88', marginBottom: '1rem' }}>LEVEL COMPLETE!</h2>
-                        <button
-                            onClick={nextLevel}
-                            style={{
-                                padding: '1rem 2rem',
-                                fontSize: '2rem',
-                                background: '#00ff88',
-                                color: '#003311',
-                                border: 'none',
-                                borderRadius: '8px',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            NEXT LEVEL
-                        </button>
-                    </div>
-                </div>
+                <group position={[0, 0, 2]}>
+                    <mesh position={[0, 0, -0.1]}>
+                        <planeGeometry args={[10, 10]} />
+                        <meshBasicMaterial color="black" transparent opacity={0.8} />
+                    </mesh>
+                    <Text position={[0, 1, 0]} fontSize={1} color="#00ff88">
+                        LEVEL COMPLETE!
+                    </Text>
+                    <Button3D
+                        position={[0, -0.5, 0]}
+                        label="NEXT LEVEL"
+                        onClick={nextLevel}
+                        color="#00ff88"
+                        width={4}
+                    />
+                </group>
             )}
-        </div>
+        </group>
     );
 };

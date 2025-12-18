@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Environment, PerspectiveCamera } from '@react-three/drei';
 import { Board } from './Board';
+import { UI } from './UI';
 import { useGameStore } from '../store';
 
 export const GameScene = () => {
@@ -19,9 +20,11 @@ export const GameScene = () => {
             <ambientLight intensity={0.5} />
             <pointLight position={[10, 10, 10]} intensity={1} castShadow />
 
-            <Board />
-
-            <Environment preset="city" />
+            <Suspense fallback={null}>
+                <Board />
+                <UI />
+                <Environment preset="city" />
+            </Suspense>
         </Canvas>
     );
 };
